@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - 리뷰 수집</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 40px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #e50914; }
+        h2 { margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px; }
+        button {
+            padding: 12px 24px;
+            background: #e50914;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover { background: #f40612; }
+        button.secondary {
+            background: #444;
+        }
+        button.secondary:hover {
+            background: #666;
+        }
+        input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100px;
+            font-size: 16px;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            display: none;
+        }
+        .info-box {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎬 MovieTalk Admin</h1>
+
+    <h2>📊 초기 데이터 수집 (Top Rated)</h2>
+    <div class="info-box">
+        <strong>추천:</strong> 처음 시작 시 평점 높은 유명 영화 100개 수집<br>
+        예상 시간: 약 5~10분
+    </div>
+    <p>수집할 영화 개수:
+        <input type="number" id="topRatedCount" value="100" min="1" max="200">
+    </p>
+    <button onclick="collectTopRated()">🏆 Top Rated 100개 수집</button>
+    <div class="result" id="topRatedResult"></div>
+
+    <h2>🔄 인기 영화 업데이트 (Popular)</h2>
+    <div class="info-box">
+        <strong>자동:</strong> 매월 1일 새벽 3시에 자동 실행<br>
+        <strong>수동:</strong> 필요 시 아래 버튼으로 실행
+    </div>
+    <p>수집할 영화 개수:
+        <input type="number" id="popularCount" value="30" min="1" max="100">
+    </p>
+    <button onclick="collectPopular()" class="secondary">🔥 인기 영화 수집</button>
+    <div class="result" id="popularResult"></div>
+    <h2>🔧 유지보수</h2>
+    <div class="info-box">
+        <strong>용도:</strong> 요약본은 있지만 원본 리뷰가 없는 영화 재수집
+    </div>
+    <button onclick="collectMissingReviews()" class="secondary">📥 누락된 원본 리뷰 수집</button>
+    <div class="result" id="missingResult"></div>
+
+    <hr style="margin: 30px 0;">
+
+
+    <h3>🗄️ Database</h3>
+    <a href="/h2-console" target="_blank">
+        <button class="secondary">DB 콘솔 열기</button>
+    </a>
+    <p style="font-size: 13px; color: #666; margin-top: 10px;">
+        JDBC URL: jdbc:h2:file:./data/movietalk<br>
+        Username: sa<br>
+        Password: (비어있음)
+    </p>
+</div>
+
+<script>
+    async function collectTopRated() {
+        const count = document.getElementById('topRatedCount').value;
+        const resultDiv = document.getElementById('topRatedResult');
+
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = '⏳ Top Rated 영화 수집 시작 중...';
+
+        try {
+            const response = await fetch(`/api/admin/collect-top-rated?count=${count}`, {
+                method: 'POST'
+            });
+
+            const result = await response.text();
+            resultDiv.innerHTML = '✅ ' + result.replace(/\n/g, '<br>');
+
+        } catch (error) {
+            resultDiv.innerHTML = '❌ 오류: ' + error.message;
+        }
+    }
+
+    async function collectPopular() {
+        const count = document.getElementById('popularCount').value;
+        const resultDiv = document.getElementById('popularResult');
+
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = '⏳ 인기 영화 수집 시작 중...';
+
+        try {
+            const response = await fetch(`/api/admin/collect-reviews?count=${count}`, {
+                method: 'POST'
+            });
+
+            const result = await response.text();
+            resultDiv.innerHTML = '✅ ' + result.replace(/\n/g, '<br>');
+
+        } catch (error) {
+            resultDiv.innerHTML = '❌ 오류: ' + error.message;
+        }
+    }
+    async function collectMissingReviews() {
+        const resultDiv = document.getElementById('missingResult');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = '⏳ 누락된 리뷰 검색 및 수집 시작 중...';
+
+        try {
+            const response = await fetch('/api/admin/collect-missing-reviews', {
+                method: 'POST'
+            });
+
+            const result = await response.text();
+            resultDiv.innerHTML = '✅ ' + result.replace(/\n/g, '<br>');
+
+        } catch (error) {
+            resultDiv.innerHTML = '❌ 오류: ' + error.message;
+        }
+    }
+</script>
+</body>
+</html>

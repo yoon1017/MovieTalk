@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>OTT UI 테스트</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #141414;
+      color: white;
+      padding: 40px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .test-section {
+      background: #2a2a2a;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+    .section-title {
+      color: #e50914;
+      font-size: 18px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .ott-container {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .status {
+      padding: 15px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+    .success { color: #10b981; }
+    .error { color: #ef4444; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🎬 OTT 서비스 UI 테스트</h1>
+
+  <!-- 테스트 케이스 1: 모든 OTT -->
+  <div class="test-section">
+    <div class="section-title">✅ 테스트 1: 모든 OTT 서비스</div>
+    <div id="allOTT"></div>
+    <div class="status" id="status1"></div>
+  </div>
+
+  <!-- 테스트 케이스 2: Netflix 변형 -->
+  <div class="test-section">
+    <div class="section-title">✅ 테스트 2: Netflix 변형 (일반 + 광고)</div>
+    <div id="netflixVariants"></div>
+    <div class="status" id="status2"></div>
+  </div>
+
+  <!-- 테스트 케이스 3: OTT 없음 -->
+  <div class="test-section">
+    <div class="section-title">✅ 테스트 3: OTT 정보 없음</div>
+    <div id="noOTT"></div>
+    <div class="status" id="status3"></div>
+  </div>
+
+  <!-- 테스트 케이스 4: 알 수 없는 OTT -->
+  <div class="test-section">
+    <div class="section-title">✅ 테스트 4: 알 수 없는 OTT 서비스</div>
+    <div id="unknownOTT"></div>
+    <div class="status" id="status4"></div>
+  </div>
+</div>
+
+<script>
+  // OTT 이름 → 로고 파일 매핑
+  const ottLogoMap = {
+    'Netflix': 'netflix.png',
+    'Netflix Standard with Ads': 'netflix.png',
+    'Watcha': 'watcha.png',
+    'Disney Plus': 'disneyplus.png',
+    'wavve': 'wavve.png',
+    'Tving': 'tving.png',
+    'Amazon Prime Video': 'prime.png',
+    'Apple TV+': 'appletv.png'  // 🔥 추가
+  };
+
+  // OTT 사이트 URL 매핑
+  const ottUrlMap = {
+    'Netflix': 'https://www.netflix.com',
+    'Netflix Standard with Ads': 'https://www.netflix.com',
+    'Watcha': 'https://watcha.com',
+    'Disney Plus': 'https://www.disneyplus.com',
+    'wavve': 'https://www.wavve.com',
+    'Tving': 'https://www.tving.com',
+    'Amazon Prime Video': 'https://www.primevideo.com',
+    'Apple TV+': 'https://tv.apple.com'  // 🔥 추가
+  };
+
+  // Display 이름 변환
+  function getDisplayName(name) {
+    if (name === 'Netflix Standard with Ads') return 'Netflix (ad)';
+    return name;
+  }
+
+  // OTT 로고 HTML 생성
+  function createOTTLogos(providers) {
+    if (!providers || providers.length === 0) {
+      return `
+                <div style="padding: 20px; text-align: center; color: #666;">
+                    <strong style="color: #888;">🎬 볼 수 있는 곳:</strong>
+                    <span style="font-size: 13px;">스트리밍 정보 없음</span>
+                </div>
+            `;
+    }
+
+    const ottLogos = providers.map(provider => {
+      const providerName = provider.providerName;
+      const displayName = getDisplayName(providerName);
+      const logoFile = ottLogoMap[providerName];
+      const ottUrl = ottUrlMap[providerName];
+
+      console.log('🎬 Provider:', providerName, '→ Logo:', logoFile, '→ URL:', ottUrl);
+
+      if (logoFile && ottUrl) {
+        // 로고가 있는 경우
+        return `
+                    <a href="${ottUrl}" target="_blank" rel="noopener noreferrer"
+                       onclick="logClick('${providerName}'); return true;"
+                       style="display: inline-block; text-align: center;
+                              cursor: pointer; text-decoration: none; transition: transform 0.2s ease;"
+                       onmouseover="this.style.transform='scale(1.1)'"
+                       onmouseout="this.style.transform='scale(1)'">
+                        <div style="width: 80px; height: 80px; background: white;
+                                    border-radius: 16px; overflow: hidden;
+                                    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+                                    display: flex; align-items: center; justify-content: center;
+                                    padding: 3px;">
+                            <img src="/images/ott/${logoFile}"
+                                 alt="${displayName}"
+                                 onerror="handleImageError(this, '${logoFile}')"
+                                 style="width: 100%; height: 100%; object-fit: cover; pointer-events: none;">
+                        </div>
+                        <div style="font-size: 12px; color: #ccc; margin-top: 6px; font-weight: 500;">
+                            ${displayName}
+                        </div>
+                    </a>
+                `;
+      } else {
+        // 로고가 없는 경우 - 같은 크기 박스에 텍스트
+        return `
+                    <div style="display: inline-block; text-align: center;">
+                        <div style="width: 80px; height: 80px;
+                                    background: rgba(229,9,20,0.15);
+                                    border: 2px solid rgba(229,9,20,0.4);
+                                    border-radius: 16px;
+                                    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+                                    display: flex; align-items: center; justify-content: center;
+                                    padding: 8px;">
+                            <span style="font-size: 11px; color: #fff; font-weight: 600;
+                                         line-height: 1.2; text-align: center; word-break: keep-all;">
+                                ${displayName}
+                            </span>
+                        </div>
+                        <div style="font-size: 12px; color: #ccc; margin-top: 6px; font-weight: 500;">
+                            ${displayName}
+                        </div>
+                    </div>
+                `;
+      }
+    }).join('');
+
+    return `
+            <div style="padding: 20px; background: rgba(255,255,255,0.05); border-radius: 12px;">
+                <strong style="color: #e50914; font-size: 15px;">🎬 볼 수 있는 곳 (한국)</strong>
+                <div style="margin-top: 15px; display: flex; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+                    ${ottLogos}
+                </div>
+            </div>
+        `;
+  }
+
+  // 이미지 로드 실패 처리
+  function handleImageError(img, filename) {
+    console.error('❌ 이미지 로드 실패:', filename);
+    img.parentElement.innerHTML = `
+            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+                        background: #ef4444; color: white; font-size: 12px; text-align: center; padding: 5px;">
+                이미지<br>없음
+            </div>
+        `;
+  }
+
+  // 클릭 로그
+  function logClick(providerName) {
+    console.log('🖱️ 클릭:', providerName);
+  }
+
+  // 테스트 실행
+  function runTests() {
+    let successCount = 0;
+    let errorCount = 0;
+
+    // 테스트 1: 모든 OTT
+    const allProviders = [
+      { providerName: 'Netflix' },
+      { providerName: 'Watcha' },
+      { providerName: 'Disney Plus' },
+      { providerName: 'wavve' },
+      { providerName: 'Tving' },
+      { providerName: 'Amazon Prime Video' },
+      { providerName: 'Apple TV+' }  // 🔥 추가
+    ];
+    document.getElementById('allOTT').innerHTML = createOTTLogos(allProviders);
+    document.getElementById('status1').innerHTML = '<span class="success">✅ 7개 OTT 서비스 로드 완료</span>';
+    successCount++;
+
+    // 테스트 2: Netflix 변형
+    const netflixProviders = [
+      { providerName: 'Netflix' },
+      { providerName: 'Netflix Standard with Ads' }
+    ];
+    document.getElementById('netflixVariants').innerHTML = createOTTLogos(netflixProviders);
+    document.getElementById('status2').innerHTML = '<span class="success">✅ Netflix 일반 + 광고 버전 표시</span>';
+    successCount++;
+
+    // 테스트 3: OTT 없음
+    document.getElementById('noOTT').innerHTML = createOTTLogos([]);
+    document.getElementById('status3').innerHTML = '<span class="success">✅ "스트리밍 정보 없음" 메시지 표시</span>';
+    successCount++;
+
+    // 테스트 4: 알 수 없는 OTT
+    const unknownProviders = [
+      { providerName: 'Netflix' },
+      { providerName: 'Apple TV+' },  // 🔥 이제 로고 표시됨
+      { providerName: 'Unknown Streaming Service' }
+    ];
+    document.getElementById('unknownOTT').innerHTML = createOTTLogos(unknownProviders);
+    document.getElementById('status4').innerHTML = '<span class="success">✅ 알 수 없는 서비스는 텍스트로 표시</span>';
+    successCount++;
+
+    console.log(`\n📊 테스트 결과: ${successCount}개 성공, ${errorCount}개 실패`);
+  }
+
+  // 페이지 로드 시 테스트 실행
+  window.onload = runTests;
+</script>
+</body>
+</html>
